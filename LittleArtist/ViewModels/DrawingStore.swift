@@ -50,11 +50,6 @@ class DrawingStore: ObservableObject {
     // MARK: - Analysis
 
     func analyzeDrawing(_ drawing: Drawing, childAge: Int) async {
-        guard let apiKey = persistence.loadAPIKey(), !apiKey.isEmpty else {
-            analysisError = "Please set your API key in Settings first."
-            return
-        }
-
         guard let image = getImage(for: drawing) else {
             analysisError = "Could not load the drawing image."
             return
@@ -66,8 +61,7 @@ class DrawingStore: ObservableObject {
         do {
             let analysis = try await analysisService.analyzeDrawing(
                 image: image,
-                childAge: childAge,
-                apiKey: apiKey
+                childAge: childAge
             )
 
             if let index = drawings.firstIndex(where: { $0.id == drawing.id }) {

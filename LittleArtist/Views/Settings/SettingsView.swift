@@ -2,70 +2,10 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var profileStore: ProfileStore
-    @State private var apiKey: String = ""
-    @State private var showAPIKey = false
-    @State private var showSavedAlert = false
-
-    private let persistence = PersistenceService.shared
 
     var body: some View {
         NavigationStack {
             Form {
-                // API Key Section
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("This app uses Claude AI to analyze drawings. You need an Anthropic API key to use this feature.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        HStack {
-                            if showAPIKey {
-                                TextField("sk-ant-...", text: $apiKey)
-                                    .textFieldStyle(.roundedBorder)
-                                    .font(.system(.body, design: .monospaced))
-                                    .autocapitalization(.none)
-                                    .disableAutocorrection(true)
-                            } else {
-                                SecureField("sk-ant-...", text: $apiKey)
-                                    .textFieldStyle(.roundedBorder)
-                                    .font(.system(.body, design: .monospaced))
-                                    .autocapitalization(.none)
-                                    .disableAutocorrection(true)
-                            }
-
-                            Button {
-                                showAPIKey.toggle()
-                            } label: {
-                                Image(systemName: showAPIKey ? "eye.slash" : "eye")
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-
-                        HStack {
-                            Button("Save Key") {
-                                persistence.saveAPIKey(apiKey)
-                                showSavedAlert = true
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.purple)
-                            .disabled(apiKey.trimmingCharacters(in: .whitespaces).isEmpty)
-
-                            if persistence.loadAPIKey() != nil {
-                                Button("Remove Key") {
-                                    persistence.deleteAPIKey()
-                                    apiKey = ""
-                                }
-                                .buttonStyle(.bordered)
-                                .tint(.red)
-                            }
-                        }
-                    }
-                } header: {
-                    Text("API Key")
-                } footer: {
-                    Text("Get your API key at console.anthropic.com. Your key is stored locally on your device.")
-                }
-
                 // Profiles Section
                 Section("Profiles") {
                     ForEach(profileStore.profiles) { profile in
@@ -106,17 +46,22 @@ struct SettingsView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+
+                    HStack {
+                        Image(systemName: "checkmark.shield.fill")
+                            .foregroundStyle(.green)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Privacy")
+                                .font(.subheadline)
+                                .fontWeight(.medium)
+                            Text("Your drawings are sent securely to our server for analysis and are never stored on our servers. All your data is saved locally on your device.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
             .navigationTitle("Settings")
-            .onAppear {
-                apiKey = persistence.loadAPIKey() ?? ""
-            }
-            .alert("API Key Saved", isPresented: $showSavedAlert) {
-                Button("OK") {}
-            } message: {
-                Text("Your API key has been saved. You can now analyze drawings.")
-            }
         }
     }
 }

@@ -26,6 +26,9 @@ Pods/
 *.swp
 *~
 
+# Node.js
+node_modules/
+
 # Environment
 .env
 *.xcconfig
