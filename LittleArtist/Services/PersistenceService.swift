@@ -45,20 +45,4 @@ class PersistenceService {
         }
         return profiles
     }
-
-    // MARK: - API Key
-
-    private let apiKeyKey = "claude_api_key"
-
-    func saveAPIKey(_ key: String) {
-        UserDefaults.standard.set(key, forKey: apiKeyKey)
-    }
-
-    func loadAPIKey() -> String? {
-        UserDefaults.standard.string(forKey: apiKeyKey)
-    }
-
-    func deleteAPIKey() {
-        UserDefaults.standard.removeObject(forKey: apiKeyKey)
-    }
 }
