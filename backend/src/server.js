@@ -4,6 +4,7 @@ const cors = require("cors");
 const rateLimit = require("express-rate-limit");
 const { analyzeDrawing } = require("./analyze");
 const { uploadMiddleware, processImage } = require("./image");
+const { chat } = require("./assistant");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,6 +20,18 @@ const analysisLimiter = rateLimit({
   max: 30,
   message: {
     error: "Too many requests. Please try again later.",
+    retryAfterMinutes: 60,
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Rate limiting: 60 assistant messages per hour per IP
+const assistantLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 60,
+  message: {
+    error: "Too many messages. Please try again later.",
     retryAfterMinutes: 60,
   },
   standardHeaders: true,
@@ -80,6 +93,32 @@ app.post(
     }
   }
 );
+
+// Personal assistant chat endpoint
+app.post("/api/assistant", validateAppSecret, assistantLimiter, async (req, res) => {
+  try {
+    const { message, history = [] } = req.body;
+
+    if (!message?.trim()) {
+      return res.status(400).json({ error: "No message provided" });
+    }
+
+    const reply = await chat(message, history);
+    res.json({ success: true, reply });
+  } catch (err) {
+    console.error("Assistant error:", err.message);
+
+    if (err.status === 401) {
+      return res
+        .status(500)
+        .json({ error: "Server configuration error. Please contact support." });
+    }
+
+    res.status(err.status || 500).json({
+      error: err.userMessage || "Assistant failed to respond. Please try again.",
+    });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`Little Artist backend running on port ${PORT}`);

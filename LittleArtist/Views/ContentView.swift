@@ -33,6 +33,11 @@ struct MainTabView: View {
                     Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
                 }
 
+            AssistantView()
+                .tabItem {
+                    Label("Assistant", systemImage: "sparkles")
+                }
+
             SettingsView()
                 .tabItem {
                     Label("Settings", systemImage: "gear")
